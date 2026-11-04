@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
       // vet record plus a pet photo in one request.
       bodySizeLimit: "4mb",
     },
+    // Reopening a tab shows it instantly from the browser's memory. Kept short
+    // because this data changes; any save clears it, and live screens refresh.
+    staleTimes: {
+      dynamic: 30,
+      static: 60,
+    },
   },
 };
 

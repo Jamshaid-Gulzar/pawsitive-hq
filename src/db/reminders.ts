@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
+import { after } from "next/server";
 import { addDays, formatLongDate, formatTime, nowStamp, todayISO } from "@/lib/dates";
 import { dueText } from "@/lib/vaccines";
 import { getDb } from ".";
@@ -11,12 +12,17 @@ import { bookings, messages, pets, vaccineReminders, type VaccineStage, vetVisit
 
 // There's no background job runner in this free setup, so reminders go out
 // the first time anyone opens the app after they become due (checked at most
-// every 15 seconds per server process). Each reminder is sent once.
+// once a minute per server process). Each reminder is sent once.
 let lastRun = 0;
 
-export async function sendDueReminders() {
-  if (Date.now() - lastRun < 15_000) return;
+/** Runs the check after the response is sent, so no page waits for it. */
+export function scheduleReminders() {
+  if (Date.now() - lastRun < 60_000) return;
   lastRun = Date.now();
+  after(() => sendDueReminders().catch((e) => console.error("Reminders failed", e)));
+}
+
+async function sendDueReminders() {
   const db = await getDb();
   const tomorrow = addDays(todayISO(), 1);
   const insert = (petId: string, title: string, body: string, channel: "team" | "vet", linkHref: string, linkLabel: string) =>

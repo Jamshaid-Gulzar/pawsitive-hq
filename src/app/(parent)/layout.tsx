@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Initials } from "@/components/ui";
 import { countNewUpdates } from "@/db/queries";
-import { sendDueReminders } from "@/db/reminders";
+import { scheduleReminders } from "@/db/reminders";
 import { requireRole } from "@/lib/session";
 import { TabBar } from "./TabBar";
 
@@ -12,7 +12,7 @@ import { TabBar } from "./TabBar";
 // Fixed bars inside it (tab bar, action bars, chat) use the same max-w-[430px].
 export default async function ParentLayout({ children }: { children: ReactNode }) {
   const user = await requireRole("parent");
-  await sendDueReminders();
+  scheduleReminders();
   const unread = await countNewUpdates(user.id);
 
   return (

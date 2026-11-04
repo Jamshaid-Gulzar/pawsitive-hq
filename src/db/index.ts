@@ -82,9 +82,9 @@ async function setup(s: DbState) {
       ],
       "write",
     );
-  } else {
-    for (const sql of schema.CREATE_TABLES_SQL) await s.client.execute(sql);
   }
+  // A matching version means the tables already exist, so a new server
+  // instance starts without one network round trip per table.
   const row = await s.client.execute("SELECT value FROM meta WHERE key = 'seeded_on'");
   s.seededOn = (row.rows[0]?.value as string | undefined) ?? null;
 }
@@ -106,8 +106,14 @@ export async function getDb(): Promise<Db> {
   s.setup ??= setup(s);
   await s.setup;
   if (s.seededOn !== seedStamp()) {
-    s.setup = resetDemo();
-    await s.setup;
+    // Another server instance may already have reloaded today's data, and
+    // reloading again would wipe what people have done since.
+    const row = await s.client.execute("SELECT value FROM meta WHERE key = 'seeded_on'");
+    s.seededOn = (row.rows[0]?.value as string | undefined) ?? null;
+    if (s.seededOn !== seedStamp()) {
+      s.setup = resetDemo();
+      await s.setup;
+    }
   }
   return s.db;
 }

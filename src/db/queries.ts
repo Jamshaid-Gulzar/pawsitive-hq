@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, lte, gte, ne, notInArray } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lte, gte, ne, notInArray, sql } from "drizzle-orm";
 import { ACTIVE_STATUSES, kennelDays, type AvailabilityData } from "@/lib/availability";
 import { addDays, formatShortDate, formatTime, todayISO } from "@/lib/dates";
 import { vaccineSchedule, type VaccineDates, type VaccineDue } from "@/lib/vaccines";
@@ -403,7 +403,8 @@ export async function latestUnread(ownerId: string) {
     .from(messages)
     .innerJoin(pets, eq(messages.petId, pets.id))
     .where(and(eq(pets.ownerId, ownerId), ne(messages.author, "parent"), eq(messages.seenByOwner, false)))
-    .orderBy(desc(messages.createdAt))
+    // Times are stored to the minute; rowid breaks the tie between messages sent in the same minute.
+    .orderBy(desc(messages.createdAt), desc(sql`messages.rowid`))
     .limit(1);
   return row ?? null;
 }

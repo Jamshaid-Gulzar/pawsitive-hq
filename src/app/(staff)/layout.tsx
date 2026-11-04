@@ -24,7 +24,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { Initials } from "@/components/ui";
 import { getDb } from "@/db";
 import { countRequests, countUnreadForStaff, getInvoices, getReportsBoard, getVaccinesDue } from "@/db/queries";
-import { sendDueReminders } from "@/db/reminders";
+import { scheduleReminders } from "@/db/reminders";
 import { bookings, vetVisits } from "@/db/schema";
 import { todayISO } from "@/lib/dates";
 import { requireRole } from "@/lib/session";
@@ -35,17 +35,23 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   const user = await requireRole("staff", "admin");
   const isAdmin = user.role === "admin";
   const db = await getDb();
-  await sendDueReminders();
-  const flagged = await db.select({ id: bookings.id }).from(bookings).where(inArray(bookings.status, ["locked", "review"]));
-  const vetQueue = await db
-    .select({ id: vetVisits.id })
-    .from(vetVisits)
-    .where(and(eq(vetVisits.status, "booked"), lte(vetVisits.date, todayISO())));
-  const requests = isAdmin ? await countRequests() : 0;
-  const unreadChats = await countUnreadForStaff();
-  const missingReports = (await getReportsBoard()).filter((r) => !r.report).length;
-  const vaccinesDue = new Set((await getVaccinesDue()).map((v) => v.pet.id)).size;
-  const invoicesDue = (await getInvoices()).filter((i) => i.status === "unpaid" && (i.due === "overdue" || i.due === "today")).length;
+  scheduleReminders();
+  // The menu's counts, fetched together rather than one after another.
+  const [flagged, vetQueue, requests, unreadChats, reports, dueVaccines, allInvoices] = await Promise.all([
+    db.select({ id: bookings.id }).from(bookings).where(inArray(bookings.status, ["locked", "review"])),
+    db
+      .select({ id: vetVisits.id })
+      .from(vetVisits)
+      .where(and(eq(vetVisits.status, "booked"), lte(vetVisits.date, todayISO()))),
+    isAdmin ? countRequests() : 0,
+    countUnreadForStaff(),
+    getReportsBoard(),
+    getVaccinesDue(),
+    getInvoices(),
+  ]);
+  const missingReports = reports.filter((r) => !r.report).length;
+  const vaccinesDue = new Set(dueVaccines.map((v) => v.pet.id)).size;
+  const invoicesDue = allInvoices.filter((i) => i.status === "unpaid" && (i.due === "overdue" || i.due === "today")).length;
 
   const groups: { title: string; items: Item[] }[] = [
     {

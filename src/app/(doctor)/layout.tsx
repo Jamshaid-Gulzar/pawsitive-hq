@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { BadgeDollarSign, CalendarDays, MessagesSquare, PawPrint, Stethoscope, Wallet } from "lucide-react";
 import Link from "next/link";
 import { countUnreadForStaff } from "@/db/queries";
-import { sendDueReminders } from "@/db/reminders";
+import { scheduleReminders } from "@/db/reminders";
 import { formatMoney, monthName } from "@/lib/pricing";
 import type { ReactNode } from "react";
 import { DemoControls } from "@/components/DemoControls";
@@ -16,12 +16,12 @@ import { requireRole } from "@/lib/session";
 export default async function DoctorLayout({ children }: { children: ReactNode }) {
   const user = await requireRole("vet");
   const db = await getDb();
-  const [vet] = user.vetId ? await db.select().from(vets).where(eq(vets.id, user.vetId)) : [];
-  await sendDueReminders();
-  const unread = await countUnreadForStaff({ channel: "vet", vetId: user.vetId ?? "" });
-  const newPayouts = user.vetId
-    ? await db.select().from(payouts).where(and(eq(payouts.vetId, user.vetId), eq(payouts.seenByDoctor, false)))
-    : [];
+  scheduleReminders();
+  const [[vet], unread, newPayouts] = await Promise.all([
+    user.vetId ? db.select().from(vets).where(eq(vets.id, user.vetId)) : Promise.resolve([]),
+    countUnreadForStaff({ channel: "vet", vetId: user.vetId ?? "" }),
+    user.vetId ? db.select().from(payouts).where(and(eq(payouts.vetId, user.vetId), eq(payouts.seenByDoctor, false))) : Promise.resolve([]),
+  ]);
 
   const link = "flex min-h-12 items-center gap-3 rounded-[14px] px-3.5 text-[15px] transition";
   const active = "bg-mint font-extrabold text-white";

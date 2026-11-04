@@ -2,7 +2,7 @@
 
 import { BellRing, CalendarPlus, History, House, MessageCircle, UserRound, X } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const TABS = [
@@ -24,6 +24,7 @@ const POLL_MS = 5000;
 
 export function TabBar({ unread }: { unread: number }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [polled, setPolled] = useState<number | null>(null);
   const [toast, setToast] = useState<Latest>(null);
   const lastId = useRef<string | null | undefined>(undefined);
@@ -56,6 +57,8 @@ export function TabBar({ unread }: { unread: number }) {
             url.searchParams.get("pet") === data.latest!.petId &&
             (url.searchParams.get("c") === "vet" ? "vet" : "team") === data.latest!.channel;
           if (!viewing) setToast(data.latest);
+          // Something changed (e.g. a booking was confirmed): drop cached tabs.
+          router.refresh();
         }
         lastId.current = newest;
       } catch {
@@ -71,7 +74,7 @@ export function TabBar({ unread }: { unread: number }) {
       clearInterval(id);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!toast) return;
@@ -120,6 +123,8 @@ export function TabBar({ unread }: { unread: number }) {
               <li key={href}>
                 <Link
                   href={href}
+                  // All five tabs are loaded ahead of time, so tapping one is instant.
+                  prefetch
                   aria-current={active ? "page" : undefined}
                   className="flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-extrabold"
                 >
