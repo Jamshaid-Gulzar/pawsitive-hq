@@ -3,6 +3,7 @@
 import { ChevronDown, LayoutGrid, LoaderCircle, ShieldCheck, Sparkles, Stethoscope } from "lucide-react";
 import { useState, useTransition } from "react";
 import { loginAs, loginAsVet } from "@/app/actions";
+import { Select } from "@/components/pickers/Select";
 import { PawIcon } from "@/components/ui";
 import type { Role } from "@/db/schema";
 
@@ -48,21 +49,25 @@ export function QuickDemo({ doctors, first, dark = false, defaultOpen = false }:
         </span>
       </div>
       <div className="flex gap-2">
-        <label htmlFor="demo-doctor" className="sr-only">
-          Doctor
-        </label>
-        <select
-          id="demo-doctor"
-          value={doctor}
-          onChange={(e) => setDoctor(e.target.value)}
-          className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-line bg-white px-2.5 text-sm font-bold text-ink"
-        >
-          {doctors.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name} — {d.specialty}
-            </option>
-          ))}
-        </select>
+        <div className="min-w-0 flex-1">
+          <Select
+            id="demo-doctor"
+            value={doctor}
+            onChange={setDoctor}
+            ariaLabel="Doctor"
+            size="sm"
+            options={doctors.map((d) => ({
+              value: d.id,
+              label: d.name,
+              description: d.specialty,
+              leading: (
+                <span className="inline-flex size-7 items-center justify-center rounded-lg bg-mint-soft text-[11px] font-extrabold text-mint-ink">
+                  {d.name.replace(/^Dr\. /, "").split(" ").map((p) => p[0]).join("").slice(0, 2)}
+                </span>
+              ),
+            }))}
+          />
+        </div>
         <button
           type="button"
           disabled={!!busy}

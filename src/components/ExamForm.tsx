@@ -4,6 +4,7 @@ import { CircleCheck, LoaderCircle } from "lucide-react";
 import { useState, useTransition } from "react";
 import { completeVetVisit } from "@/app/actions";
 import { ConditionsInput } from "@/components/ConditionsInput";
+import { DatePicker } from "@/components/pickers/DatePicker";
 import type { HealthStatus } from "@/db/schema";
 import { HEALTH_STATUS } from "@/lib/vet";
 
@@ -99,7 +100,7 @@ export function ExamForm({ visitId, petName, ownerName, conditions, minFollowUp 
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-extrabold">
         Follow-up visit
-        <input type="date" min={minFollowUp} value={followUpDate} onChange={(e) => setFollowUp(e.target.value)} className={`${field} max-w-60`} />
+        <DatePicker value={followUpDate} onChange={setFollowUp} min={minFollowUp} ariaLabel="Follow-up visit" placeholder="No follow-up" className="max-w-72" />
         <span className="text-[13px] font-semibold text-muted">Optional — books a follow-up automatically.</span>
       </label>
 

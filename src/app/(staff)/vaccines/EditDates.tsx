@@ -2,10 +2,19 @@
 
 import { useState, useTransition } from "react";
 import { correctVaccineDates } from "@/app/actions";
+import { DatePicker } from "@/components/pickers/DatePicker";
 import type { VaccineDates, VaccineKey } from "@/lib/vaccines";
 
 /** Lets staff fix a date the scanner misread, then re-checks the bookings. */
-export function EditDates({ petId, dates, labels }: { petId: string; dates: VaccineDates; labels: Record<VaccineKey, string> }) {
+export function EditDates({
+  petId,
+  dates,
+  labels,
+}: {
+  petId: string;
+  dates: VaccineDates;
+  labels: Record<VaccineKey, string>;
+}) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(dates);
   const [error, setError] = useState<string | null>(null);
@@ -37,14 +46,20 @@ export function EditDates({ petId, dates, labels }: { petId: string; dates: Vacc
       }}
     >
       {(Object.keys(labels) as VaccineKey[]).map((key) => (
-        <label key={key} className="flex items-center justify-between gap-3 text-sm font-bold">
+        <label
+          key={key}
+          className="flex items-center justify-between gap-3 text-sm font-bold"
+        >
           {labels[key]}
-          <input
-            type="date"
-            value={value[key] ?? ""}
-            onChange={(e) => setValue({ ...value, [key]: e.target.value || null })}
-            className="min-h-11 rounded-xl border-2 border-line bg-white px-3 font-semibold"
-          />
+          <div className="w-56 max-w-full">
+            <DatePicker
+              value={value[key] ?? ""}
+              onChange={(v) => setValue({ ...value, [key]: v || null })}
+              ariaLabel={`${labels[key]} expiry date`}
+              placeholder="Not on file"
+              size="sm"
+            />
+          </div>
         </label>
       ))}
       {error && (
@@ -53,10 +68,18 @@ export function EditDates({ petId, dates, labels }: { petId: string; dates: Vacc
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={pending} className="min-h-11 flex-1 rounded-full bg-grape px-4 text-sm font-extrabold text-white disabled:opacity-60">
+        <button
+          type="submit"
+          disabled={pending}
+          className="min-h-11 flex-1 rounded-full bg-grape px-4 text-sm font-extrabold text-white disabled:opacity-60"
+        >
           {pending ? "Saving…" : "Save & re-check"}
         </button>
-        <button type="button" onClick={() => setEditing(false)} className="min-h-11 rounded-full px-4 text-sm font-bold hover:bg-sand">
+        <button
+          type="button"
+          onClick={() => setEditing(false)}
+          className="min-h-11 rounded-full px-4 text-sm font-bold hover:bg-sand"
+        >
           Cancel
         </button>
       </div>

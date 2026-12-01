@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { assignUnit } from "@/app/actions";
+import { Select } from "@/components/pickers/Select";
 
 /** Shown on an empty run or table: pick a pet arriving today and check it in here. */
 export function AssignPet({ unitId, unitLabel, options }: { unitId: string; unitLabel: string; options: { bookingId: string; label: string }[] }) {
@@ -15,21 +16,13 @@ export function AssignPet({ unitId, unitLabel, options }: { unitId: string; unit
 
   return (
     <div className="flex w-full flex-col gap-2">
-      <label className="sr-only" htmlFor={`assign-${unitId}`}>
-        Pet to check in to {unitLabel}
-      </label>
-      <select
-        id={`assign-${unitId}`}
+      <Select
         value={bookingId}
-        onChange={(e) => setBookingId(e.target.value)}
-        className="min-h-11 w-full rounded-xl border-2 border-line bg-white px-3 text-sm font-bold"
-      >
-        {options.map((o) => (
-          <option key={o.bookingId} value={o.bookingId}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+        onChange={setBookingId}
+        ariaLabel={`Pet to check in to ${unitLabel}`}
+        size="sm"
+        options={options.map((o) => ({ value: o.bookingId, label: o.label }))}
+      />
       <button
         type="button"
         disabled={pending}

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { assignUnit } from "@/app/actions";
+import { Select } from "@/components/pickers/Select";
 
 /** Check an arriving pet straight into a free spot from the arrivals list. */
 export function QuickCheckIn({ bookingId, petName, units }: { bookingId: string; petName: string; units: { id: string; label: string }[] }) {
@@ -13,21 +14,9 @@ export function QuickCheckIn({ bookingId, petName, units }: { bookingId: string;
 
   return (
     <div className="flex w-full flex-wrap gap-2">
-      <label className="sr-only" htmlFor={`qc-${bookingId}`}>
-        Spot for {petName}
-      </label>
-      <select
-        id={`qc-${bookingId}`}
-        value={unitId}
-        onChange={(e) => setUnitId(e.target.value)}
-        className="min-h-10 min-w-0 flex-1 rounded-xl border-2 border-line bg-white px-2.5 text-sm font-bold"
-      >
-        {units.map((u) => (
-          <option key={u.id} value={u.id}>
-            {u.label}
-          </option>
-        ))}
-      </select>
+      <div className="min-w-0 flex-1">
+        <Select value={unitId} onChange={setUnitId} ariaLabel={`Spot for ${petName}`} size="sm" options={units.map((u) => ({ value: u.id, label: u.label }))} />
+      </div>
       <button
         type="button"
         disabled={pending}

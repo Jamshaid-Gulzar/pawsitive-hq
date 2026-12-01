@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { addPet } from "@/app/actions";
 import { ConditionsInput } from "@/components/ConditionsInput";
+import { DatePicker } from "@/components/pickers/DatePicker";
+import { TimePicker } from "@/components/pickers/TimePicker";
 import { RecordScanner, type ScannedRecord } from "@/components/RecordScanner";
 import { PawIcon } from "@/components/ui";
 import { todayISO } from "@/lib/dates";
@@ -189,7 +191,7 @@ export function AddPetForm({ ownerName }: { ownerName: string }) {
         </div>
 
         <Field label="Birthday" hint="Optional — we celebrate birthdays at the facility!">
-          <input type="date" value={birthday} max={todayISO()} onChange={(e) => setBirthday(e.target.value)} className={input} />
+          <DatePicker value={birthday} onChange={setBirthday} max={todayISO()} ariaLabel="Birthday" placeholder="Pick a birthday" />
         </Field>
       </fieldset>
 
@@ -203,7 +205,7 @@ export function AddPetForm({ ownerName }: { ownerName: string }) {
         </Field>
         {meds.trim() && (
           <Field label="Medication time">
-            <input type="time" value={medTime} onChange={(e) => setMedTime(e.target.value)} className={input} />
+            <TimePicker value={medTime} onChange={setMedTime} ariaLabel="Medication time" clearable />
           </Field>
         )}
         <Field label="Anything staff must know?" hint="Allergies, fears, health issues.">
