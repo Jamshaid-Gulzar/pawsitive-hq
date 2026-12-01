@@ -233,7 +233,7 @@ export function BusinessForm({ initial }: { initial: BusinessInfo }) {
                 </button>
                 {h ? (
                   <span className="flex flex-wrap items-center gap-2">
-                    <div className="w-36">
+                    <div className="w-40">
                       <TimePicker
                         value={h.open}
                         onChange={(v) => setDay({ ...h, open: v })}
@@ -243,7 +243,7 @@ export function BusinessForm({ initial }: { initial: BusinessInfo }) {
                       />
                     </div>
                     <span className="text-muted">to</span>
-                    <div className="w-36">
+                    <div className="w-40">
                       <TimePicker
                         value={h.close}
                         onChange={(v) => setDay({ ...h, close: v })}
