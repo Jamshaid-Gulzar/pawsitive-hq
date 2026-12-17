@@ -22,7 +22,7 @@ export default async function UpdatesPage(props: PageProps<"/updates">) {
 
   return (
     <>
-      <h1 className="font-display text-[38px] font-semibold">New Pawsitive Update</h1>
+      <h1 className="font-display text-[28px] sm:text-[38px] font-semibold">New Pawsitive Update</h1>
       <p className="mt-1.5 mb-6 text-base font-semibold text-muted">
         Snap a photo, tap a few boxes, and the owner gets a cute text right away.
       </p>

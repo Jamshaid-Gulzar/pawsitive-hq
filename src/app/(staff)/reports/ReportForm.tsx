@@ -1,30 +1,19 @@
 "use client";
 
-import { Camera, Check, LoaderCircle } from "lucide-react";
+import { Camera, LoaderCircle } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { submitDailyReport } from "@/app/actions";
+import { MultiSelect } from "@/components/pickers/MultiSelect";
+import { Select } from "@/components/pickers/Select";
 import type { DailyReport } from "@/db/schema";
 import { REPORT_OPTIONS } from "@/lib/care";
 import { compressImage, isImageFile } from "@/lib/image";
 
 function Choice({ label, options, value, onChange }: { label: string; options: readonly string[]; value: string | null; onChange: (v: string) => void }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5">
       <span className="text-xs font-extrabold tracking-[0.06em] text-muted uppercase">{label}</span>
-      <div className="flex flex-wrap gap-1.5">
-        {options.map((o) => (
-          <button
-            key={o}
-            type="button"
-            role="radio"
-            aria-checked={value === o}
-            onClick={() => onChange(o)}
-            className={`min-h-10 rounded-full border-2 px-3.5 text-sm font-extrabold transition ${value === o ? "border-ink bg-ink text-white" : "border-line bg-white"}`}
-          >
-            {o}
-          </button>
-        ))}
-      </div>
+      <Select ariaLabel={label} value={value ?? ""} placeholder={`Choose ${label.toLowerCase()}`} options={options.map((o) => ({ value: o, label: o }))} onChange={onChange} />
     </div>
   );
 }
@@ -61,23 +50,14 @@ export function ReportForm({ bookingId, petName, existing, onDone }: { bookingId
       <Choice label="Mood" options={REPORT_OPTIONS.moods} value={mood} onChange={setMood} />
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-extrabold tracking-[0.06em] text-muted uppercase">Today&apos;s activities</span>
-        <div className="flex flex-wrap gap-1.5">
-          {REPORT_OPTIONS.activities.map((a) => {
-            const on = acts.includes(a);
-            return (
-              <button
-                key={a}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setActs(on ? acts.filter((x) => x !== a) : [...acts, a])}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 px-3.5 text-sm font-extrabold transition ${on ? "border-mint bg-mint-soft text-mint-ink" : "border-line bg-white"}`}
-              >
-                {on && <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />}
-                {a}
-              </button>
-            );
-          })}
-        </div>
+        <MultiSelect
+          ariaLabel="Today's activities"
+          noun="activities"
+          placeholder="Pick what they did today"
+          value={acts}
+          onChange={setActs}
+          options={REPORT_OPTIONS.activities.map((a) => ({ value: a, label: a }))}
+        />
       </div>
       <label className="flex flex-col gap-1.5 text-xs font-extrabold tracking-[0.06em] text-muted uppercase">
         Notes for the family

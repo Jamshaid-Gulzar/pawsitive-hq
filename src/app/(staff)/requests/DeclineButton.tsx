@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { declineBooking, declineVetVisit } from "@/app/actions";
+import { Select } from "@/components/pickers/Select";
 
 const QUICK = ["We're fully booked then — please pick another time.", "That time no longer works for us — please choose another.", "Please book a vet checkup first."];
 
@@ -47,13 +48,14 @@ export function DeclineButton({ kind, id }: { kind: "booking" | "vet"; id: strin
           className="mt-1 w-full rounded-xl border-2 border-white bg-white px-3 py-2 text-sm font-semibold text-ink"
         />
       </label>
-      <div className="flex flex-wrap gap-1.5">
-        {QUICK.map((q) => (
-          <button key={q} type="button" onClick={() => setReason(q)} className="rounded-full bg-white px-3 py-1.5 text-xs font-bold text-muted hover:text-ink">
-            {q}
-          </button>
-        ))}
-      </div>
+      <Select
+        ariaLabel="Quick reason"
+        size="sm"
+        placeholder="Or pick a ready-made reason…"
+        value={QUICK.includes(reason) ? reason : ""}
+        onChange={setReason}
+        options={QUICK.map((q) => ({ value: q, label: q }))}
+      />
       {error && (
         <p role="alert" className="text-sm font-bold text-rose-ink">
           {error}

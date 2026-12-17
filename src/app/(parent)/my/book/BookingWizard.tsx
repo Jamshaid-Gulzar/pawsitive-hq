@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { createBooking } from "@/app/actions";
 import { MonthCalendar } from "@/components/MonthCalendar";
+import { MultiSelect } from "@/components/pickers/MultiSelect";
+import { Select } from "@/components/pickers/Select";
 import { RecordScanner, type ScannedRecord } from "@/components/RecordScanner";
 import { TimeSlots } from "@/components/TimeSlots";
 import { PetPhoto } from "@/components/ui";
@@ -200,29 +202,24 @@ export function BookingWizard({
         <div className="flex flex-col gap-7">
           <fieldset>
             <legend className="mb-3 font-display text-[22px] font-semibold">Who&apos;s coming?</legend>
-            {/* relative: keeps each card's visually hidden radio inside this scroller. */}
-            <div className="relative -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-              {pets.map((p) => {
-                const selected = p.id === petId;
-                return (
-                  <label
-                    key={p.id}
-                    className={`relative flex shrink-0 cursor-pointer snap-start items-center gap-3 rounded-[20px] border-2 bg-white p-2.5 pr-5 transition has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-grape ${
-                      selected ? "border-coral bg-coral-soft" : "border-line"
-                    }`}
-                  >
-                    <input type="radio" name="pet" className="sr-only" checked={selected} onChange={() => setPetId(p.id)} />
-                    <PetPhoto src={p.photo} alt="" className="size-14 rounded-2xl" sizes="56px" />
-                    <span>
-                      <strong className="block font-display text-lg font-semibold">{p.name}</strong>
-                      <span className="text-sm font-semibold text-muted">{p.breed}</span>
-                    </span>
-                    {selected && <Check className="size-5 text-coral-ink" strokeWidth={3} aria-hidden="true" />}
-                  </label>
-                );
-              })}
-              <Link href="/my/pets/new" className="flex shrink-0 snap-start items-center gap-2 rounded-[20px] border-2 border-dashed border-grape/40 px-5 font-extrabold text-grape">
-                <Plus className="size-5" aria-hidden="true" /> Add pet
+            <div className="flex items-center gap-2.5">
+              <Select
+                ariaLabel="Which pet"
+                className="min-w-0 flex-1"
+                value={petId ?? ""}
+                onChange={setPetId}
+                options={pets.map((p) => ({
+                  value: p.id,
+                  label: p.name,
+                  description: p.breed,
+                  leading: <PetPhoto src={p.photo} alt="" className="size-10 shrink-0 rounded-xl" sizes="40px" />,
+                }))}
+              />
+              <Link
+                href="/my/pets/new"
+                className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-2xl border-2 border-dashed border-grape/40 px-3.5 text-sm font-extrabold text-grape"
+              >
+                <Plus className="size-4.5" aria-hidden="true" /> Add pet
               </Link>
             </div>
           </fieldset>
@@ -299,30 +296,14 @@ export function BookingWizard({
                 </span>
               </button>
               <p className="text-sm font-bold text-muted">Or pick just what {pet.name} needs:</p>
-              <div className="grid grid-cols-2 gap-2">
-                {GROOM_SERVICES.map((g) => {
-                  const on = groom.includes(g.id);
-                  return (
-                    <button
-                      key={g.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => setGroom(on ? groom.filter((x) => x !== g.id) : [...groom, g.id])}
-                      className={`flex min-h-12 items-center gap-2 rounded-2xl border-2 px-3 text-left text-sm font-extrabold transition ${
-                        on ? "border-mint bg-[#e7f7ef]" : "border-line bg-white"
-                      }`}
-                    >
-                      <span className={`inline-flex size-5.5 shrink-0 items-center justify-center rounded-md border-2 ${on ? "border-mint bg-mint text-white" : "border-[#b8b1a6]"}`}>
-                        {on && <Check className="size-3.5" strokeWidth={3.4} aria-hidden="true" />}
-                      </span>
-                      <span className="min-w-0 flex-1 leading-tight">
-                        {g.label}
-                        <span className="block text-xs font-bold text-muted">{formatMoney(prices[`groom_${g.id}`] ?? 0)}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+              <MultiSelect
+                ariaLabel="Grooming services"
+                noun="services"
+                placeholder="Pick grooming services"
+                value={groom}
+                onChange={setGroom}
+                options={GROOM_SERVICES.map((g) => ({ value: g.id, label: g.label, description: formatMoney(prices[`groom_${g.id}`] ?? 0) }))}
+              />
             </fieldset>
           )}
         </div>
@@ -378,19 +359,14 @@ export function BookingWizard({
               <h2 id="pickup-h" className="mb-2.5 font-display text-[22px] font-semibold">
                 Pickup time <span className="text-sm font-bold text-muted">· {formatShortDate(endDate!)}</span>
               </h2>
-              <div className="grid grid-cols-4 gap-2">
-                {schedule.pickupTimes.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    aria-pressed={pickup === t}
-                    onClick={() => setPickup(t)}
-                    className={`min-h-12 rounded-2xl border-2 text-sm font-extrabold ${pickup === t ? "border-ink bg-ink text-white" : "border-line bg-white"}`}
-                  >
-                    {formatTime(t)}
-                  </button>
-                ))}
-              </div>
+              <Select
+                ariaLabel="Pickup time"
+                className="max-w-72"
+                value={pickup ?? ""}
+                placeholder="Choose a pickup time"
+                onChange={setPickup}
+                options={schedule.pickupTimes.map((t) => ({ value: t, label: formatTime(t), leading: <Clock className="size-4 text-grape" aria-hidden="true" /> }))}
+              />
             </section>
           )}
         </div>
@@ -402,25 +378,16 @@ export function BookingWizard({
           <p className="text-base text-muted">
             Every pet needs current shots for the whole visit. Use the record we have, or upload a new one — we read the dates for you.
           </p>
-          <div role="radiogroup" aria-label="Vaccine record" className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["file", "Record on file"],
-                ["upload", "Upload new"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={source === id}
-                onClick={() => setSource(id)}
-                className={`min-h-12 rounded-full border-2 px-4.5 text-sm font-extrabold transition ${source === id ? "border-ink bg-ink text-white" : "border-line bg-white"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Select
+            ariaLabel="Vaccine record"
+            className="max-w-80"
+            value={source}
+            onChange={(v) => setSource(v as "file" | "upload")}
+            options={[
+              { value: "file", label: "Record on file", description: "Use the shots we already have" },
+              { value: "upload", label: "Upload new", description: "We read the dates for you" },
+            ]}
+          />
           {source === "upload" && <RecordScanner key={pet.id} pet={pet} ownerName={ownerName} onChange={setScanned} />}
           {vaccineDates && result && (
             <>

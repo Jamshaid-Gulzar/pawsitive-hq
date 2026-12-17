@@ -5,6 +5,8 @@ import { useState, useTransition } from "react";
 import { completeVetVisit } from "@/app/actions";
 import { ConditionsInput } from "@/components/ConditionsInput";
 import { DatePicker } from "@/components/pickers/DatePicker";
+import { MultiSelect } from "@/components/pickers/MultiSelect";
+import { Select } from "@/components/pickers/Select";
 import type { HealthStatus } from "@/db/schema";
 import { HEALTH_STATUS } from "@/lib/vet";
 
@@ -66,24 +68,20 @@ export function ExamForm({ visitId, petName, ownerName, conditions, minFollowUp 
         </label>
       </div>
 
-      <div role="radiogroup" aria-label="Overall health" className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5">
         <span className="text-sm font-extrabold">Overall health</span>
-        <div className="grid grid-cols-3 gap-2">
-          {(Object.keys(HEALTH_STATUS) as HealthStatus[]).map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="radio"
-              aria-checked={healthStatus === s}
-              onClick={() => setStatus(s)}
-              className={`flex min-h-13 items-center justify-center gap-2 rounded-2xl border-2 px-2 text-sm font-extrabold transition ${
-                healthStatus === s ? `${HEALTH_STATUS[s].tone} border-current` : "border-line hover:bg-cream"
-              }`}
-            >
-              <span className={`size-2.5 rounded-full ${HEALTH_STATUS[s].dot}`} /> {HEALTH_STATUS[s].label}
-            </button>
-          ))}
-        </div>
+        <Select
+          ariaLabel="Overall health"
+          value={healthStatus ?? ""}
+          placeholder="Choose overall health"
+          className="max-w-72"
+          onChange={(v) => setStatus(v as HealthStatus)}
+          options={(Object.keys(HEALTH_STATUS) as HealthStatus[]).map((s) => ({
+            value: s,
+            label: HEALTH_STATUS[s].label,
+            leading: <span className={`block size-3 rounded-full ${HEALTH_STATUS[s].dot}`} />,
+          }))}
+        />
       </div>
 
       <label className="flex flex-col gap-1.5 text-sm font-extrabold">
@@ -108,23 +106,19 @@ export function ExamForm({ visitId, petName, ownerName, conditions, minFollowUp 
         <legend className="sr-only">Conditions</legend>
         <span className="text-sm font-extrabold">Conditions on file</span>
         {conditions.length ? (
-          <ul className="flex flex-wrap gap-2">
-            {conditions.map((c) => {
-              const gone = resolved.includes(c);
-              return (
-                <li key={c}>
-                  <button
-                    type="button"
-                    aria-pressed={gone}
-                    onClick={() => setResolved(gone ? resolved.filter((x) => x !== c) : [...resolved, c])}
-                    className={`min-h-10 rounded-full px-3.5 text-sm font-extrabold ${gone ? "bg-mint-soft text-mint-ink line-through" : "bg-rose-soft text-rose-ink"}`}
-                  >
-                    {c} {gone ? "· resolved" : ""}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <MultiSelect
+              ariaLabel="Conditions now resolved"
+              noun="resolved"
+              placeholder="Tick any that are now resolved"
+              value={resolved}
+              onChange={setResolved}
+              options={conditions.map((c) => ({ value: c, label: c }))}
+            />
+            <span className="text-[13px] font-semibold text-muted">
+              {resolved.length ? `Resolved: ${resolved.join(", ")}` : `Still on file: ${conditions.join(", ")}`}
+            </span>
+          </>
         ) : (
           <p className="text-sm font-semibold text-muted">None on file.</p>
         )}

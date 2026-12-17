@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { invoiceBadge } from "@/components/InvoiceView";
+import { MobileFilter, MobilePager } from "@/components/Mobile";
 import { Card, PetPhoto, Pill } from "@/components/ui";
 import { getInvoices, type InvoiceRow } from "@/db/queries";
 import { formatMoney } from "@/lib/pricing";
@@ -37,8 +38,8 @@ export default async function InvoicesPage(props: PageProps<"/invoices">) {
         <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-mint-soft text-mint-ink">
           <ReceiptText className="size-7" aria-hidden="true" />
         </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Invoices</h1>
+        <div className="min-w-[14rem] flex-1">
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Invoices</h1>
           <p className="font-semibold text-muted">
             Take payments at the desk, add extras and print receipts.
             {user.role === "admin" && (
@@ -53,17 +54,23 @@ export default async function InvoicesPage(props: PageProps<"/invoices">) {
             )}
           </p>
         </div>
-        <form action="/invoices" className="flex min-h-12 items-center gap-2 rounded-full border-2 border-line bg-white px-4">
+        <form action="/invoices" className="flex min-h-12 w-full items-center sm:w-auto gap-2 rounded-full border-2 border-line bg-white px-4">
           <input type="hidden" name="tab" value={tab.id} />
           <Search className="size-4.5 text-muted" aria-hidden="true" />
           <label htmlFor="inv-q" className="sr-only">
             Search invoices
           </label>
-          <input id="inv-q" name="q" defaultValue={q} placeholder="Pet, owner or #number" className="w-52 bg-transparent font-semibold outline-none" />
+          <input id="inv-q" name="q" defaultValue={q} placeholder="Pet, owner or #number" className="min-w-0 flex-1 bg-transparent font-semibold outline-none sm:w-52 sm:flex-none" />
         </form>
       </div>
 
-      <nav aria-label="Invoice filter" className="mb-5 flex flex-wrap gap-2">
+      <MobileFilter
+        label="Show"
+        className="mb-5"
+        value={tab.id}
+        options={TABS.map((t) => ({ value: t.id, label: t.label, count: searched.filter(t.match).length, href: href(t.id) }))}
+      />
+      <nav aria-label="Invoice filter" className="mb-5 hidden flex-wrap gap-2 md:flex">
         {TABS.map((t) => {
           const n = searched.filter(t.match).length;
           const on = t.id === tab.id;
@@ -84,7 +91,7 @@ export default async function InvoicesPage(props: PageProps<"/invoices">) {
       {list.length === 0 ? (
         <Card className="p-12 text-center font-semibold text-muted">Nothing here{q ? ` for "${q}"` : ""}.</Card>
       ) : (
-        <ul className="overflow-hidden rounded-[24px] bg-white shadow-card">
+        <MobilePager noun="invoices" className="overflow-hidden rounded-[24px] bg-white shadow-card">
           {list.map((inv) => {
             const badge = invoiceBadge(inv, inv.due === "overdue");
             return (
@@ -100,13 +107,13 @@ export default async function InvoicesPage(props: PageProps<"/invoices">) {
                     </span>
                   </span>
                   <Pill className={badge.className}>{badge.label}</Pill>
-                  <span className="w-24 text-right font-display text-xl font-semibold tabular-nums">{formatMoney(inv.totalCents)}</span>
+                  <span className="ml-auto min-w-24 text-right font-display text-xl font-semibold tabular-nums">{formatMoney(inv.totalCents)}</span>
                   <ChevronRight className="size-5 text-faint" aria-hidden="true" />
                 </Link>
               </li>
             );
           })}
-        </ul>
+        </MobilePager>
       )}
     </>
   );

@@ -1,6 +1,7 @@
 import { ChevronRight, PawPrint, Search, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MobilePager } from "@/components/Mobile";
 import { Card, PetPhoto, Pill } from "@/components/ui";
 import { getDoctorPatients } from "@/db/queries";
 import { formatShortDate, formatTime, todayISO } from "@/lib/dates";
@@ -30,25 +31,25 @@ export default async function PatientsPage(props: PageProps<"/doctor/patients">)
         <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-lilac-soft text-lilac-ink">
           <PawPrint className="size-7" aria-hidden="true" />
         </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[38px] leading-tight font-semibold">My patients</h1>
+        <div className="min-w-[14rem] flex-1">
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">My patients</h1>
           <p className="font-semibold text-muted">
             {all.length} pet{all.length === 1 ? "" : "s"} and every visit you&apos;ve had with them.
           </p>
         </div>
-        <form action="/doctor/patients" className="flex min-h-12 items-center gap-2 rounded-full border-2 border-line bg-white px-4">
+        <form action="/doctor/patients" className="flex min-h-12 w-full items-center sm:w-auto gap-2 rounded-full border-2 border-line bg-white px-4">
           <Search className="size-4.5 text-muted" aria-hidden="true" />
           <label htmlFor="pt-q" className="sr-only">
             Search patients
           </label>
-          <input id="pt-q" name="q" defaultValue={q} placeholder="Pet, breed or owner" className="w-48 bg-transparent font-semibold outline-none" />
+          <input id="pt-q" name="q" defaultValue={q} placeholder="Pet, breed or owner" className="min-w-0 flex-1 bg-transparent font-semibold outline-none sm:w-48 sm:flex-none" />
         </form>
       </div>
 
       {patients.length === 0 ? (
         <Card className="p-12 text-center font-semibold text-muted">{q ? `No patients match "${q}".` : "No patients yet."}</Card>
       ) : (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,420px),1fr))] gap-4">
+        <MobilePager noun="patients" pageSize={6} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,420px),1fr))] gap-4">
           {patients.map(({ pet, visits }) => {
             const last = visits.find((v) => v.status === "completed");
             const next = [...visits].reverse().find((v) => v.status !== "completed" && v.date >= today);
@@ -106,7 +107,7 @@ export default async function PatientsPage(props: PageProps<"/doctor/patients">)
               </li>
             );
           })}
-        </ul>
+        </MobilePager>
       )}
     </div>
   );

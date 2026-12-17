@@ -3,6 +3,7 @@
 import { Check, LoaderCircle } from "lucide-react";
 import { useState, useTransition } from "react";
 import { setOnlineDiscount, updatePrices } from "@/app/actions";
+import { Select } from "@/components/pickers/Select";
 import type { Price } from "@/db/schema";
 import { PRICE_CATEGORIES, formatMoney, parseMoney } from "@/lib/pricing";
 
@@ -116,23 +117,23 @@ export function DiscountEditor({ current }: { current: number }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Online payment discount">
-        {PRESETS.map((n) => (
-          <button
-            key={n}
-            type="button"
-            role="radio"
-            aria-checked={value === n}
-            disabled={pending}
-            onClick={() => {
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="w-44">
+          <Select
+            ariaLabel="Online payment discount"
+            value={String(value)}
+            onChange={(v) => {
+              const n = Number(v);
               setValue(n);
               save(n);
             }}
-            className={`min-h-11 min-w-16 rounded-full border-2 px-4 font-extrabold transition ${value === n ? "border-ink bg-ink text-white" : "border-line bg-white"}`}
-          >
-            {n === 0 ? "Off" : `${n}%`}
-          </button>
-        ))}
+            options={[...PRESETS, ...(PRESETS.includes(value) ? [] : [value])].map((n) => ({
+              value: String(n),
+              label: n === 0 ? "Off" : `${n}% off`,
+              description: PRESETS.includes(n) ? undefined : "Custom",
+            }))}
+          />
+        </div>
         <label className="flex min-h-11 items-center gap-1 rounded-full border-2 border-line bg-white px-3">
           <span className="sr-only">Custom discount percent</span>
           <input

@@ -7,6 +7,7 @@ import { AutoRefresh } from "./AutoRefresh";
 import { ChatComposer } from "./ChatComposer";
 import { ChatThread } from "./ChatThread";
 import { MarkSeen } from "./MarkSeen";
+import { BackToList, MobilePager, ShowDetailOnPhone } from "./Mobile";
 import { Card, PetPhoto, Pill } from "./ui";
 
 /**
@@ -22,6 +23,7 @@ export function InboxScreen({
   showFilter,
   title,
   subtitle,
+  picked = false,
 }: {
   base: string;
   conversations: Conversation[];
@@ -31,6 +33,8 @@ export function InboxScreen({
   showFilter: boolean;
   title: string;
   subtitle: string;
+  /** True when a conversation was chosen (not just the default first one). */
+  picked?: boolean;
 }) {
   const shown = conversations.filter((c) => filter === "all" || c.channel === filter);
   const openUnread = open ? (conversations.find((c) => c.pet.id === open.pet.id && c.channel === channel)?.unread ?? 0) : 0;
@@ -38,12 +42,13 @@ export function InboxScreen({
   return (
     <>
       <AutoRefresh seconds={6} />
+      <ShowDetailOnPhone target="chat" watch={open ? `${open.pet.id}-${channel}` : undefined} active={picked && !!open} />
       {open && <MarkSeen petId={open.pet.id} channel={channel} unread={openUnread} />}
-      <h1 className="font-display text-[38px] font-semibold">{title}</h1>
+      <h1 className="font-display text-[28px] sm:text-[38px] font-semibold">{title}</h1>
       <p className="mt-1.5 mb-6 font-semibold text-muted">{subtitle}</p>
 
       <div className="flex flex-wrap items-start gap-6">
-        <section aria-label="Conversations" className="flex min-w-0 flex-[1_1_320px] flex-col gap-3 lg:max-w-[400px]">
+        <section id="conversations" aria-label="Conversations" className="scroll-mt-20 flex min-w-0 flex-[1_1_320px] flex-col gap-3 lg:max-w-[400px]">
           {showFilter && (
             <div role="tablist" aria-label="Filter" className="grid grid-cols-3 gap-1 rounded-full bg-white p-1 shadow-card">
               {(
@@ -68,7 +73,7 @@ export function InboxScreen({
           {shown.length === 0 ? (
             <Card className="p-8 text-center font-semibold text-muted">No conversations yet.</Card>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <MobilePager noun="chats" pageSize={8} className="flex flex-col gap-2">
               {shown.map((c) => {
                 const active = open?.pet.id === c.pet.id && channel === c.channel;
                 return (
@@ -107,16 +112,20 @@ export function InboxScreen({
                   </li>
                 );
               })}
-            </ul>
+            </MobilePager>
           )}
         </section>
 
         <section
+          id="chat"
           aria-label={open ? `Chat about ${open.pet.name}` : "Chat"}
-          className="flex h-[min(760px,calc(100vh-140px))] min-w-0 flex-[999_1_480px] flex-col overflow-hidden rounded-[28px] bg-cream shadow-card"
+          className="flex h-[calc(100dvh-84px)] scroll-mt-[72px] md:h-[min(760px,calc(100vh-140px))] min-w-0 flex-[999_1_480px] flex-col overflow-hidden rounded-[28px] bg-cream shadow-card"
         >
           {open ? (
             <>
+              <div className="bg-white px-4 pt-1 md:hidden">
+                <BackToList list="conversations" label="Back to conversations" />
+              </div>
               <header className="flex items-center gap-3 bg-white px-5 py-3.5 shadow-[0_1px_0_var(--color-sand)]">
                 <PetPhoto src={open.pet.photo} alt="" className="size-11 rounded-full" sizes="44px" />
                 <div className="min-w-0 flex-1">

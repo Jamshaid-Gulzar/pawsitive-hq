@@ -14,6 +14,7 @@ export default async function DoctorMessagesPage(props: PageProps<"/doctor/messa
 
   return (
     <InboxScreen
+      picked={typeof pet === "string"}
       base="/doctor/messages"
       conversations={conversations}
       open={open}

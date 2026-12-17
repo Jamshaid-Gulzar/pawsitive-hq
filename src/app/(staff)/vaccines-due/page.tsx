@@ -29,7 +29,7 @@ export default async function VaccinesDuePage() {
           <Syringe className="size-7" aria-hidden="true" />
         </span>
         <div>
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Vaccines due</h1>
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Vaccines due</h1>
           <p className="font-semibold text-muted">
             {pets} pet{pets === 1 ? "" : "s"} need a vaccine soon. Owners get an automatic reminder 30 days before, in the last week, and when it expires.
           </p>

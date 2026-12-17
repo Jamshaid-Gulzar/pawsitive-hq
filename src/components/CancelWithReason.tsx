@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, LoaderCircle } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useState, useTransition } from "react";
 import { cancelBooking, cancelVetVisit } from "@/app/actions";
+import { Select } from "@/components/pickers/Select";
 import { CANCEL_REASONS } from "@/lib/care";
 
 /** "Cancel booking" opens a short form: pick a reason, then confirm. */
@@ -41,23 +42,13 @@ export function CancelWithReason({ kind, id, label }: { kind: "booking" | "vet";
     >
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 font-display text-lg font-semibold">Why are you cancelling?</legend>
-        {CANCEL_REASONS.map((r) => {
-          const on = reason === r;
-          return (
-            <label
-              key={r}
-              className={`relative flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border-2 px-3.5 font-bold transition has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-grape ${
-                on ? "border-rose bg-rose-soft text-rose-ink" : "border-line"
-              }`}
-            >
-              <input type="radio" name="cancel-reason" className="sr-only" checked={on} onChange={() => setReason(r)} />
-              <span className={`inline-flex size-5.5 shrink-0 items-center justify-center rounded-md border-2 ${on ? "border-rose bg-rose text-white" : "border-[#b8b1a6]"}`}>
-                {on && <Check className="size-3.5" strokeWidth={3.4} aria-hidden="true" />}
-              </span>
-              {r}
-            </label>
-          );
-        })}
+        <Select
+          ariaLabel="Why are you cancelling?"
+          placeholder="Choose a reason"
+          value={reason ?? ""}
+          onChange={setReason}
+          options={CANCEL_REASONS.map((r) => ({ value: r, label: r }))}
+        />
         {reason === "Other" && (
           <label className="text-sm font-extrabold">
             Tell us more

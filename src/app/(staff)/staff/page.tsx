@@ -22,7 +22,7 @@ export default async function StaffPage() {
           <Users className="size-7" aria-hidden="true" />
         </span>
         <div>
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Staff</h1>
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Staff</h1>
           <p className="font-semibold text-muted">Give your team their own sign-in, or remove someone who has left. Doctors are managed on the Doctors page.</p>
         </div>
       </div>

@@ -2,10 +2,11 @@
 
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
+import { MultiSelect } from "./pickers/MultiSelect";
 
 const COMMON = ["Skin allergy", "Food allergy", "Arthritis", "Diabetes", "Heart murmur", "Hip dysplasia", "Epilepsy", "Ear infection", "Kidney disease", "Anxiety"];
 
-/** Tap common conditions or type your own; selected ones show as removable chips. */
+/** Pick common conditions from a dropdown or type your own; typed ones show as removable chips. */
 export function ConditionsInput({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
   const [draft, setDraft] = useState("");
   const add = (c: string) => {
@@ -14,11 +15,21 @@ export function ConditionsInput({ value, onChange }: { value: string[]; onChange
     setDraft("");
   };
 
+  const custom = value.filter((v) => !COMMON.includes(v));
+
   return (
     <div className="flex flex-col gap-3">
-      {value.length > 0 && (
-        <ul className="flex flex-wrap gap-2" aria-label="Selected conditions">
-          {value.map((c) => (
+      <MultiSelect
+        ariaLabel="Common conditions"
+        noun="conditions"
+        placeholder="Pick common conditions"
+        value={value.filter((v) => COMMON.includes(v))}
+        onChange={(picked) => onChange([...picked, ...custom].slice(0, 10))}
+        options={COMMON.map((c) => ({ value: c, label: c }))}
+      />
+      {custom.length > 0 && (
+        <ul className="flex flex-wrap gap-2" aria-label="Conditions you typed">
+          {custom.map((c) => (
             <li key={c}>
               <button
                 type="button"
@@ -45,7 +56,7 @@ export function ConditionsInput({ value, onChange }: { value: string[]; onChange
               }
             }}
             maxLength={40}
-            placeholder="Type a condition…"
+            placeholder="Not listed? Type it…"
             className="min-h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-base font-semibold placeholder:font-normal placeholder:text-faint"
           />
         </label>
@@ -58,13 +69,6 @@ export function ConditionsInput({ value, onChange }: { value: string[]; onChange
         >
           <Plus className="size-5" aria-hidden="true" />
         </button>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {COMMON.filter((c) => !value.includes(c)).map((c) => (
-          <button key={c} type="button" onClick={() => add(c)} className="min-h-9 rounded-full border-2 border-line bg-white px-3 text-[13px] font-bold text-muted active:bg-sand">
-            + {c}
-          </button>
-        ))}
       </div>
     </div>
   );

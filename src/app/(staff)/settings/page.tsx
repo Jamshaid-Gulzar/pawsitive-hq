@@ -16,7 +16,7 @@ export default async function SettingsPage() {
           <Settings className="size-7" aria-hidden="true" />
         </span>
         <div>
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Settings</h1>
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Settings</h1>
           <p className="font-semibold text-muted">Your business details, location and opening hours. Admin only.</p>
         </div>
       </div>

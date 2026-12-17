@@ -20,7 +20,7 @@ export default async function CancellationsPage() {
           <CalendarX className="size-7" aria-hidden="true" />
         </span>
         <div>
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Cancellations</h1>
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Cancellations</h1>
           <p className="font-semibold text-muted">Last 30 days. Reach out to help them rebook.</p>
         </div>
       </div>

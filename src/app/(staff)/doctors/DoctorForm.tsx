@@ -4,8 +4,10 @@ import { LoaderCircle } from "lucide-react";
 import { useState, useTransition } from "react";
 import { saveDoctor, type DoctorInput } from "@/app/actions";
 import { VetAvatar } from "@/components/VetAvatar";
+import { MultiSelect } from "@/components/pickers/MultiSelect";
+import { Select } from "@/components/pickers/Select";
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const FULL_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const COLORS = ["mint", "coral", "lilac", "sky"];
 
 export type DoctorDraft = Omit<DoctorInput, "password">;
@@ -52,18 +54,14 @@ export function DoctorForm({ initial, onDone }: { initial: DoctorDraft; onDone: 
     >
       <div className="flex items-center gap-3">
         <VetAvatar name={d.name.length > 4 ? d.name : "Dr. New"} color={d.color} size="size-14" text="text-lg" />
-        <div role="radiogroup" aria-label="Colour" className="flex gap-2">
-          {COLORS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="radio"
-              aria-checked={d.color === c}
-              aria-label={c}
-              onClick={() => set("color", c)}
-              className={`size-9 rounded-full bg-${c} ring-offset-2 transition ${d.color === c ? "ring-3 ring-ink" : ""}`}
-            />
-          ))}
+        <div className="flex w-48 flex-col gap-1 text-sm font-extrabold">
+          Colour
+          <Select
+            ariaLabel="Colour"
+            value={d.color}
+            onChange={(c) => set("color", c)}
+            options={COLORS.map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1), leading: <span className={`block size-4 rounded-full bg-${c}`} /> }))}
+          />
         </div>
       </div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
@@ -102,22 +100,14 @@ export function DoctorForm({ initial, onDone }: { initial: DoctorDraft; onDone: 
       </label>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1 text-sm font-extrabold">Working days</legend>
-        <div className="flex flex-wrap gap-1.5">
-          {DAYS.map((name, i) => {
-            const on = d.workDays.includes(i);
-            return (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={on}
-                onClick={() => set("workDays", on ? d.workDays.filter((x) => x !== i) : [...d.workDays, i])}
-                className={`min-h-10 min-w-13 rounded-full border-2 px-3 text-sm font-extrabold ${on ? "border-ink bg-ink text-white" : "border-line bg-white"}`}
-              >
-                {name}
-              </button>
-            );
-          })}
-        </div>
+        <MultiSelect
+          ariaLabel="Working days"
+          noun="days"
+          placeholder="Pick working days"
+          value={d.workDays.map(String)}
+          onChange={(v) => set("workDays", v.map(Number))}
+          options={FULL_DAYS.map((label, i) => ({ value: String(i), label }))}
+        />
       </fieldset>
 
       <div className="rounded-2xl bg-cream p-4">

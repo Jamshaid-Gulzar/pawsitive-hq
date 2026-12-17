@@ -1,8 +1,10 @@
 "use client";
 
-import { Camera, Check, CircleCheck, LoaderCircle, Send } from "lucide-react";
+import { Camera, CircleCheck, LoaderCircle, Send } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { sendUpdate } from "@/app/actions";
+import { MultiSelect } from "@/components/pickers/MultiSelect";
+import { Select } from "@/components/pickers/Select";
 import { PetPhoto } from "@/components/ui";
 import { CARE_NOTES, MOODS, buildUpdateText, careNoteLabel, updateTags, type CareNoteId, type Mood } from "@/lib/care";
 import { compressImage, isImageFile } from "@/lib/image";
@@ -55,28 +57,19 @@ export function Composer({ pets, initialPetId }: { pets: ComposerPet[]; initialP
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <section aria-label="Compose" className="flex min-w-0 flex-col gap-5">
-        <div role="radiogroup" aria-label="Choose a pet" className="flex gap-2 overflow-x-auto pb-1">
-          {pets.map((p) => {
-            const selected = p.id === petId;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => pickPet(p.id)}
-                className={`flex w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-[18px] px-1 py-2 transition ${selected ? "bg-coral-soft" : "hover:bg-sand"}`}
-              >
-                <PetPhoto
-                  src={p.photo}
-                  alt=""
-                  sizes="56px"
-                  className={`size-14 rounded-full border-[3px] ${selected ? "border-coral" : "border-white"}`}
-                />
-                <span className="text-[13px] font-extrabold">{p.name}</span>
-              </button>
-            );
-          })}
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-extrabold tracking-[0.06em] text-muted uppercase">Pet</span>
+          <Select
+            ariaLabel="Choose a pet"
+            value={petId}
+            onChange={pickPet}
+            options={pets.map((p) => ({
+              value: p.id,
+              label: p.name,
+              description: p.where,
+              leading: <PetPhoto src={p.photo} alt="" sizes="32px" className="size-8 shrink-0 rounded-full" />,
+            }))}
+          />
         </div>
 
         <div className="relative h-64 overflow-hidden rounded-[26px] bg-lilac-soft sm:h-72">
@@ -106,53 +99,31 @@ export function Composer({ pets, initialPetId }: { pets: ComposerPet[]; initialP
           </button>
         </div>
 
-        <div role="radiogroup" aria-label="Mood" className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-[13px] font-extrabold tracking-[0.06em] text-muted uppercase">Mood</span>
-          {MOODS.map((m) => {
-            const selected = m.id === mood;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => setMood(m.id)}
-                className={`min-h-11 rounded-full border-2 px-4 text-sm font-extrabold transition ${
-                  selected ? `${m.soft} ${m.ink} ${m.ring}` : "border-line bg-white hover:bg-cream"
-                }`}
-              >
-                {m.id}
-              </button>
-            );
-          })}
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-extrabold tracking-[0.06em] text-muted uppercase">Mood</span>
+          <Select
+            ariaLabel="Mood"
+            value={mood}
+            onChange={(v) => setMood(v as Mood)}
+            options={MOODS.map((m) => ({
+              value: m.id,
+              label: m.id,
+              leading: <span className={`block size-3.5 rounded-full border-2 ${m.ring} ${m.soft}`} />,
+            }))}
+          />
         </div>
 
-        <fieldset>
-          <legend className="mb-2.5 text-[13px] font-extrabold tracking-[0.06em] text-muted uppercase">Care notes</legend>
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {CARE_NOTES.map((n) => {
-              const on = notes.includes(n.id);
-              return (
-                <button
-                  key={n.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setNotes(on ? notes.filter((x) => x !== n.id) : [...notes, n.id])}
-                  className={`flex min-h-12 items-center gap-2.5 rounded-2xl border-2 px-3.5 text-left text-[15px] font-bold transition ${
-                    on ? "border-mint bg-[#e7f7ef]" : "border-line bg-white hover:bg-cream"
-                  }`}
-                >
-                  <span
-                    className={`inline-flex size-6 shrink-0 items-center justify-center rounded-lg border-2 ${on ? "border-mint bg-mint text-white" : "border-[#b8b1a6] bg-white text-transparent"}`}
-                  >
-                    <Check className="size-3.5" strokeWidth={3.4} aria-hidden="true" />
-                  </span>
-                  {careNoteLabel(n.id, pet.sex)}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-extrabold tracking-[0.06em] text-muted uppercase">Care notes</span>
+          <MultiSelect
+            ariaLabel="Care notes"
+            noun="care notes"
+            placeholder="Pick what happened today"
+            value={notes}
+            onChange={(v) => setNotes(v as CareNoteId[])}
+            options={CARE_NOTES.map((n) => ({ value: n.id, label: careNoteLabel(n.id, pet.sex) }))}
+          />
+        </div>
       </section>
 
       <section aria-labelledby="prev-h" className="flex min-w-0 flex-col gap-3.5 self-start rounded-[28px] bg-white p-5 shadow-card lg:sticky lg:top-6">

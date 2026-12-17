@@ -3,6 +3,7 @@
 import { LoaderCircle, Trash2, UserPlus } from "lucide-react";
 import { useState, useTransition } from "react";
 import { addStaff, removeStaff, type StaffInput } from "@/app/actions";
+import { Select } from "@/components/pickers/Select";
 import { Initials, Pill } from "@/components/ui";
 
 type Member = { id: string; name: string; role: "staff" | "admin"; title: string | null; email: string | null; phone: string | null };
@@ -58,19 +59,15 @@ export function StaffManager({ members, meId }: { members: Member[]; meId: strin
             </label>
             <fieldset className={label}>
               <legend className="mb-1">Access</legend>
-              <div className="flex gap-2">
-                {(["staff", "admin"] as const).map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    aria-pressed={f.role === r}
-                    onClick={() => setF({ ...f, role: r })}
-                    className={`min-h-11 flex-1 rounded-full border-2 px-3 font-extrabold ${f.role === r ? "border-ink bg-ink text-white" : "border-line bg-white"}`}
-                  >
-                    {r === "staff" ? "Staff" : "Admin"}
-                  </button>
-                ))}
-              </div>
+              <Select
+                ariaLabel="Access"
+                value={f.role}
+                onChange={(r) => setF({ ...f, role: r as "staff" | "admin" })}
+                options={[
+                  { value: "staff", label: "Staff", description: "Floor, invoices and care" },
+                  { value: "admin", label: "Admin", description: "Also revenue, prices, doctors, staff, settings" },
+                ]}
+              />
             </fieldset>
           </div>
           <p className="text-xs font-semibold text-muted">

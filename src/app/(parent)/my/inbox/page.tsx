@@ -5,6 +5,7 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { ChatComposer } from "@/components/ChatComposer";
 import { ChatThread } from "@/components/ChatThread";
 import { MarkSeen } from "@/components/MarkSeen";
+import { MobileFilter } from "@/components/Mobile";
 import { PetPhoto } from "@/components/ui";
 import { getOwnerChat } from "@/db/queries";
 import type { Channel } from "@/db/schema";
@@ -35,29 +36,21 @@ export default async function InboxPage(props: PageProps<"/my/inbox">) {
       >
         <h1 className="sr-only">Chat about {pet.name}</h1>
         <header className="flex flex-col gap-3 bg-white px-3.5 pt-3 pb-3 shadow-[0_1px_0_var(--color-sand)]">
-          {/* One chat per pet: tap a face to switch. */}
-          <nav aria-label="Choose a pet" className="relative -mx-3.5 flex gap-2 overflow-x-auto px-3.5 [scrollbar-width:none]">
-            {pets.map((p) => {
-              const active = p.id === pet.id;
-              const count = unread[p.id] ?? 0;
-              return (
-                <Link
-                  key={p.id}
-                  href={`/my/inbox?pet=${p.id}&c=${channel}`}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative flex shrink-0 items-center gap-2 rounded-full border-2 py-1 pr-3.5 pl-1 text-sm font-extrabold transition ${
-                    active ? "border-coral bg-coral-soft" : "border-line bg-white"
-                  }`}
-                >
-                  <PetPhoto src={p.photo} alt="" className="size-8 rounded-full" sizes="32px" />
-                  {p.name}
-                  {count > 0 && !active && (
-                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-coral px-1 text-[11px] text-ink">{count}</span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+          {/* One chat per pet: pick a pet to switch. */}
+          {pets.length > 1 && (
+            <MobileFilter
+              always
+              label="Chat about"
+              value={pet.id}
+              options={pets.map((p) => ({
+                value: p.id,
+                label: p.name,
+                count: p.id === pet.id ? undefined : unread[p.id] || undefined,
+                href: `/my/inbox?pet=${p.id}&c=${channel}`,
+                leading: <PetPhoto src={p.photo} alt="" className="size-7 rounded-full" sizes="28px" />,
+              }))}
+            />
+          )}
           <div role="tablist" aria-label="Who to chat with" className="grid grid-cols-2 gap-1 rounded-full bg-cream p-1">
             {(
               [

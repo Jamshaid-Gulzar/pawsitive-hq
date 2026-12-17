@@ -1,6 +1,7 @@
 import { Bath, ChevronRight, FileText, Moon, Stethoscope, Sun, Syringe } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MobileFilter } from "@/components/Mobile";
 import { PetPhoto, Pill } from "@/components/ui";
 import { getOwnerHistory } from "@/db/queries";
 import { groomLabel, GROOM_SERVICES } from "@/lib/availability";
@@ -73,28 +74,20 @@ export default async function HistoryPage(props: PageProps<"/my/history">) {
         <p className="font-semibold text-muted">Every visit, vet checkup and vaccine for your pets.</p>
       </div>
 
-      <nav aria-label="Choose a pet" className="relative -mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
-        <Link
-          href={historyHref(null, svc)}
-          aria-current={!selected ? "page" : undefined}
-          className={`flex min-h-11 shrink-0 items-center rounded-full border-2 px-4 text-sm font-extrabold ${!selected ? "border-coral bg-coral-soft" : "border-line bg-white"}`}
-        >
-          All pets
-        </Link>
-        {all.pets.map((p) => (
-          <Link
-            key={p.id}
-            href={historyHref(p.id, svc)}
-            aria-current={selected?.id === p.id ? "page" : undefined}
-            className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border-2 py-1 pr-4 pl-1 text-sm font-extrabold ${
-              selected?.id === p.id ? "border-coral bg-coral-soft" : "border-line bg-white"
-            }`}
-          >
-            <PetPhoto src={p.photo} alt="" className="size-8 rounded-full" sizes="32px" />
-            {p.name}
-          </Link>
-        ))}
-      </nav>
+      <MobileFilter
+        always
+        label="Pet"
+        value={selected?.id ?? "all"}
+        options={[
+          { value: "all", label: "All pets", href: historyHref(null, svc) },
+          ...all.pets.map((p) => ({
+            value: p.id,
+            label: p.name,
+            href: historyHref(p.id, svc),
+            leading: <PetPhoto src={p.photo} alt="" className="size-7 rounded-full" sizes="28px" />,
+          })),
+        ]}
+      />
 
       <section aria-labelledby="vax-h" className="flex flex-col gap-3">
         <h2 id="vax-h" className="flex items-center gap-2 font-display text-[22px] font-semibold">

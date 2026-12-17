@@ -3,6 +3,7 @@
 import { CircleCheck, NotebookPen } from "lucide-react";
 import { useState, useTransition } from "react";
 import { setActivity } from "@/app/actions";
+import { Select } from "@/components/pickers/Select";
 import { PetPhoto, Pill } from "@/components/ui";
 import type { DailyReport } from "@/db/schema";
 import { ACTIVITIES } from "@/lib/care";
@@ -49,28 +50,20 @@ export function PetReportCard({
       <div className="flex flex-col gap-2">
         <span className="text-xs font-extrabold tracking-[0.06em] text-muted uppercase">
           Doing right now {booking.activityAt && current === booking.activity ? `· since ${formatStamp(booking.activityAt)}` : ""}
+          {pending && <span className="ml-1 normal-case text-grape">· saving…</span>}
         </span>
-        <div className="flex flex-wrap gap-1.5">
-          {ACTIVITIES.map((a) => (
-            <button
-              key={a}
-              type="button"
-              disabled={pending}
-              aria-pressed={current === a}
-              onClick={() =>
-                startTransition(async () => {
-                  setCurrent(a);
-                  await setActivity(booking.id, a);
-                })
-              }
-              className={`min-h-10 rounded-full border-2 px-3 text-[13px] font-extrabold transition ${
-                current === a ? "border-sky bg-sky text-white" : "border-line bg-white hover:border-sky"
-              }`}
-            >
-              {a}
-            </button>
-          ))}
-        </div>
+        <Select
+          ariaLabel={`What ${pet.name} is doing right now`}
+          value={current ?? ""}
+          placeholder="Not set yet"
+          options={ACTIVITIES.map((a) => ({ value: a, label: a }))}
+          onChange={(a) =>
+            startTransition(async () => {
+              setCurrent(a);
+              await setActivity(booking.id, a);
+            })
+          }
+        />
       </div>
 
       {report && !writing ? (

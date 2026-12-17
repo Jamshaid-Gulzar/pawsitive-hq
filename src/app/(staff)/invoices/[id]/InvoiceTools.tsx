@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 import { addInvoiceItem, refundInvoice, voidInvoice } from "@/app/actions";
+import { Select } from "@/components/pickers/Select";
 
 const EXTRAS = [
   { label: "Extra walk", amount: "12" },
@@ -32,21 +33,18 @@ export function AddItemForm({ invoiceId }: { invoiceId: string }) {
         });
       }}
     >
-      <div className="flex flex-wrap gap-1.5">
-        {EXTRAS.map((x) => (
-          <button
-            key={x.label}
-            type="button"
-            onClick={() => {
-              setLabel(x.label);
-              setAmount(x.amount);
-            }}
-            className="rounded-full bg-cream px-3 py-1.5 text-xs font-extrabold text-muted hover:text-ink"
-          >
-            {x.label} {x.amount.startsWith("-") ? `−$${x.amount.slice(1)}` : `$${x.amount}`}
-          </button>
-        ))}
-      </div>
+      <Select
+        ariaLabel="Common extras"
+        size="sm"
+        placeholder="Pick a common extra…"
+        value={EXTRAS.find((x) => x.label === label && x.amount === amount)?.label ?? ""}
+        onChange={(v) => {
+          const x = EXTRAS.find((e) => e.label === v)!;
+          setLabel(x.label);
+          setAmount(x.amount);
+        }}
+        options={EXTRAS.map((x) => ({ value: x.label, label: x.label, description: x.amount.startsWith("-") ? `−$${x.amount.slice(1)}` : `$${x.amount}` }))}
+      />
       <div className="flex flex-wrap gap-2">
         <label className="sr-only" htmlFor="extra-label">
           Description

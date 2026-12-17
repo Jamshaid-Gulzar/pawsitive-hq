@@ -17,7 +17,7 @@ export default async function DoctorsPage() {
           <Stethoscope className="size-7" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Doctors</h1>
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Doctors</h1>
           <p className="font-semibold text-muted">
             Add the vets customers can book, give them a sign-in, and pay them their share. Turning a doctor off hides them from booking but keeps their history.
           </p>

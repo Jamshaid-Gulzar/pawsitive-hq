@@ -7,6 +7,7 @@ import { getVetClinic, type VetVisitWithPet } from "@/db/queries";
 import { formatLongDate, formatShortDate, formatTime } from "@/lib/dates";
 import { requireRole } from "@/lib/session";
 import { VetAvatar } from "@/components/VetAvatar";
+import { InfoMenu } from "@/components/pickers/InfoMenu";
 import { HEALTH_STATUS, VET_REASONS } from "@/lib/vet";
 
 export const metadata: Metadata = { title: "Vet clinic" };
@@ -24,23 +25,35 @@ export default async function VetClinicPage() {
         </span>
         <div>
           <div className="text-[15px] font-bold text-muted">{formatLongDate(today)}</div>
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Vet clinic</h1>
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Vet clinic</h1>
         </div>
       </div>
 
-      <section aria-label="Doctors on duty today" className="mb-7 flex flex-wrap items-center gap-3">
+      <section aria-label="Doctors on duty today" className="mb-7 flex max-w-md flex-col gap-1.5">
         <span className="text-sm font-extrabold tracking-[0.06em] text-muted uppercase">On duty today</span>
-        {onDuty.length === 0 && <span className="text-sm font-semibold text-muted">No doctors scheduled</span>}
-        {onDuty.map((v) => (
-          <span key={v.id} className="flex items-center gap-2.5 rounded-full bg-white py-1.5 pr-4 pl-1.5 shadow-card">
-            <VetAvatar name={v.name} color={v.color} size="size-9" text="text-xs" />
-            <span className="text-sm leading-tight">
-              <strong>{v.name}</strong>
-              <br />
-              <span className="text-xs font-semibold text-muted">{v.specialty}</span>
-            </span>
-          </span>
-        ))}
+        {onDuty.length === 0 ? (
+          <span className="text-sm font-semibold text-muted">No doctors scheduled</span>
+        ) : (
+          <InfoMenu
+            ariaLabel="Doctors on duty today"
+            summary={`${onDuty.length} doctor${onDuty.length === 1 ? "" : "s"} on duty`}
+            leading={
+              <span className="flex shrink-0 -space-x-2">
+                {onDuty.slice(0, 4).map((v) => (
+                  <span key={v.id} className="rounded-full ring-2 ring-white">
+                    <VetAvatar name={v.name} color={v.color} size="size-7" text="text-[10px]" />
+                  </span>
+                ))}
+              </span>
+            }
+            items={onDuty.map((v) => ({
+              key: v.id,
+              title: v.name,
+              subtitle: v.specialty,
+              leading: <VetAvatar name={v.name} color={v.color} size="size-9" text="text-xs" />,
+            }))}
+          />
+        )}
       </section>
 
       <div className="flex flex-wrap items-start gap-7">

@@ -21,7 +21,7 @@ export default async function ReportsPage() {
         </span>
         <div>
           <div className="text-[15px] font-bold text-muted">{formatLongDate(todayISO())}</div>
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Daily reports</h1>
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Daily reports</h1>
         </div>
       </div>
 

@@ -18,6 +18,7 @@ export default async function StaffMessagesPage(props: PageProps<"/messages">) {
 
   return (
     <InboxScreen
+      picked={typeof pet === "string"}
       base="/messages"
       conversations={conversations}
       open={open}

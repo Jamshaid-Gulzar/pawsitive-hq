@@ -23,7 +23,7 @@ export default async function DoctorDayPage() {
       <AutoRefresh seconds={10} />
       <div className="mb-6">
         <div className="text-[15px] font-bold text-muted">{formatLongDate(today)}</div>
-        <h1 className="mt-1 font-display text-[38px] font-semibold">
+        <h1 className="mt-1 font-display text-[28px] sm:text-[38px] font-semibold">
           {greeting()}, {user.name.split(" ").slice(0, 2).join(" ")}
         </h1>
       </div>

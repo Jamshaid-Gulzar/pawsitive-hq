@@ -38,7 +38,7 @@ export default async function RequestsPage() {
           <Inbox className="size-7" aria-hidden="true" />
         </span>
         <div>
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Booking requests</h1>
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Booking requests</h1>
           <p className="font-semibold text-muted">New bookings from the customer app. Confirm them so the owner (and the doctor) can see it.</p>
         </div>
       </div>

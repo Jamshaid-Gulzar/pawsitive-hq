@@ -6,6 +6,7 @@ import { useRef, useState, useTransition, type ReactNode } from "react";
 import { addPet } from "@/app/actions";
 import { ConditionsInput } from "@/components/ConditionsInput";
 import { DatePicker } from "@/components/pickers/DatePicker";
+import { Select } from "@/components/pickers/Select";
 import { TimePicker } from "@/components/pickers/TimePicker";
 import { RecordScanner, type ScannedRecord } from "@/components/RecordScanner";
 import { PawIcon } from "@/components/ui";
@@ -129,30 +130,20 @@ export function AddPetForm({ ownerName }: { ownerName: string }) {
 
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-3 font-display text-[22px] font-semibold">The basics</legend>
-        <div role="radiogroup" aria-label="Dog or cat" className="grid grid-cols-2 gap-2.5">
-          {(
-            [
-              ["dog", "Dog", Dog],
-              ["cat", "Cat", Cat],
-            ] as const
-          ).map(([id, label, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={species === id}
-              onClick={() => {
-                setSpecies(id);
-                setBreed("");
-              }}
-              className={`flex min-h-16 items-center justify-center gap-2.5 rounded-[20px] border-2 bg-white text-lg font-extrabold transition ${
-                species === id ? "border-grape bg-grape-soft text-grape" : "border-line"
-              }`}
-            >
-              <Icon className="size-6" aria-hidden="true" /> {label}
-            </button>
-          ))}
-        </div>
+        <Field label="Dog or cat">
+          <Select
+            ariaLabel="Dog or cat"
+            value={species}
+            onChange={(v) => {
+              setSpecies(v as "dog" | "cat");
+              setBreed("");
+            }}
+            options={[
+              { value: "dog", label: "Dog", leading: <Dog className="size-5 text-grape" aria-hidden="true" /> },
+              { value: "cat", label: "Cat", leading: <Cat className="size-5 text-grape" aria-hidden="true" /> },
+            ]}
+          />
+        </Field>
 
         <Field label="Name">
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={30} autoComplete="off" placeholder="e.g. Luna" className={input} />
@@ -167,28 +158,18 @@ export function AddPetForm({ ownerName }: { ownerName: string }) {
           </datalist>
         </Field>
 
-        <div role="radiogroup" aria-label="Sex" className="flex flex-col gap-1.5">
-          <span className="text-sm font-extrabold">Sex</span>
-          <div className="grid grid-cols-2 gap-2.5">
-            {(
-              [
-                ["f", "Female"],
-                ["m", "Male"],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={sex === id}
-                onClick={() => setSex(id)}
-                className={`min-h-13 rounded-2xl border-2 bg-white font-extrabold transition ${sex === id ? "border-coral bg-coral-soft text-coral-ink" : "border-line"}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <Field label="Sex">
+          <Select
+            ariaLabel="Sex"
+            value={sex ?? ""}
+            placeholder="Choose sex"
+            onChange={(v) => setSex(v as "f" | "m")}
+            options={[
+              { value: "f", label: "Female" },
+              { value: "m", label: "Male" },
+            ]}
+          />
+        </Field>
 
         <Field label="Birthday" hint="Optional — we celebrate birthdays at the facility!">
           <DatePicker value={birthday} onChange={setBirthday} max={todayISO()} ariaLabel="Birthday" placeholder="Pick a birthday" />

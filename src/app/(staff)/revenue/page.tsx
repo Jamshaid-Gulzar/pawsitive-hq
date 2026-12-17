@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowDownLeft, Bath, ChevronRight, Moon, Stethoscope, Sun, TrendingUp, Wallet } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { invoiceBadge } from "@/components/InvoiceView";
 import { Card, PetPhoto, Pill } from "@/components/ui";
@@ -35,7 +36,7 @@ export default async function RevenuePage() {
         </span>
         <div>
           <div className="text-[15px] font-bold text-muted">{formatLongDate(todayISO())} · admin only</div>
-          <h1 className="font-display text-[38px] leading-tight font-semibold">Revenue</h1>
+          <h1 className="font-display text-[28px] sm:text-[38px] leading-tight font-semibold">Revenue</h1>
         </div>
       </div>
 
@@ -47,22 +48,37 @@ export default async function RevenuePage() {
           value={formatMoney(r.collectedMonth)}
           note={change === null ? undefined : `${change >= 0 ? "▲" : "▼"} ${Math.abs(change)}% vs last month`}
         />
-        <Link href="/invoices?tab=due" className="transition hover:-translate-y-0.5">
-          <Stat tone="bg-sun-soft text-sun-ink" label={`Pending · ${r.pendingCount} unpaid →`} value={formatMoney(r.pending)} note={`${formatMoney(r.upcoming14)} due in the next 14 days`} />
-        </Link>
-        <Link href="/invoices?tab=closed" className="transition hover:-translate-y-0.5">
-          <Stat tone="bg-lilac-soft text-lilac-ink" label="Refunded this month →" value={formatMoney(r.refundedMonth)} />
-        </Link>
+        <Stat
+          tone="bg-sun-soft text-sun-ink"
+          label={
+            <Link href="/invoices?tab=due" className="inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:decoration-current decoration-current/30 -my-3">
+              Pending · {r.pendingCount} unpaid →
+            </Link>
+          }
+          value={formatMoney(r.pending)}
+          note={`${formatMoney(r.upcoming14)} due in the next 14 days`}
+        />
+        <Stat
+          tone="bg-lilac-soft text-lilac-ink"
+          label={
+            <Link href="/invoices?tab=closed" className="inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:decoration-current decoration-current/30 -my-3">
+              Refunded this month →
+            </Link>
+          }
+          value={formatMoney(r.refundedMonth)}
+        />
       </section>
 
       {r.overdue.length > 0 && (
-        <Link href="/invoices?tab=due" className="mb-7 flex items-center gap-3 rounded-[20px] bg-rose-soft px-5 py-4 font-bold text-rose-ink transition hover:-translate-y-0.5">
+        <div className="mb-7 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[20px] bg-rose-soft px-5 py-4 font-bold text-rose-ink">
           <AlertTriangle className="size-6 shrink-0" aria-hidden="true" />
-          <span className="flex-1">
+          <span className="min-w-[14rem] flex-1">
             {r.overdue.length} finished visit{r.overdue.length === 1 ? " hasn't" : "s haven't"} been paid yet — {formatMoney(overdueTotal)} overdue.
           </span>
-          <ChevronRight className="size-5" aria-hidden="true" />
-        </Link>
+          <Link href="/invoices?tab=due" className="inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:decoration-current decoration-current/30 -my-3 ml-auto gap-1 font-extrabold">
+            See unpaid <ChevronRight className="size-4.5" aria-hidden="true" />
+          </Link>
+        </div>
       )}
 
       <div className="flex flex-wrap items-start gap-6">
@@ -189,7 +205,7 @@ export default async function RevenuePage() {
   );
 }
 
-function Stat({ tone, label, value, note }: { tone: string; label: string; value: string; note?: string }) {
+function Stat({ tone, label, value, note }: { tone: string; label: ReactNode; value: string; note?: string }) {
   return (
     <div className={`h-full rounded-[22px] px-5 py-4.5 ${tone}`}>
       <div className="font-display text-[32px] leading-none font-semibold tabular-nums">{value}</div>

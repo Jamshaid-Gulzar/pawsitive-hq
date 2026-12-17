@@ -18,7 +18,7 @@ export default async function DoctorSchedulePage() {
   return (
     <>
       <AutoRefresh seconds={15} />
-      <h1 className="font-display text-[38px] font-semibold">My schedule</h1>
+      <h1 className="font-display text-[28px] sm:text-[38px] font-semibold">My schedule</h1>
       <p className="mt-1.5 mb-6 font-semibold text-muted">
         Next two weeks · you work {vet ? workDaysLabel(vet.workDays) : "—"}, {CLINIC_HOURS}. The front desk confirms every booking; you&apos;ll see who
         confirmed it.

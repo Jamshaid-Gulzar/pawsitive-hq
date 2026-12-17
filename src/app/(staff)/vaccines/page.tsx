@@ -23,7 +23,7 @@ export default async function VaccinesPage(props: PageProps<"/vaccines">) {
   return (
     <>
       <AutoRefresh seconds={10} />
-      <h1 className="font-display text-[38px] font-semibold">Vaccine check</h1>
+      <h1 className="font-display text-[28px] sm:text-[38px] font-semibold">Vaccine check</h1>
       <p className="mt-1.5 mb-6 text-base font-semibold text-muted">
         The scanner reads every vet record. Anything expired or unclear lands here.
       </p>

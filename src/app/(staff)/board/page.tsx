@@ -36,7 +36,7 @@ export default async function BoardPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="text-[15px] font-bold text-muted">{formatLongDate(board.today)}</div>
-          <h1 className="mt-1 font-display text-[38px] font-semibold">
+          <h1 className="mt-1 font-display text-[28px] sm:text-[38px] font-semibold">
             {greeting()}, {user.name.split(" ")[0]}
           </h1>
         </div>
